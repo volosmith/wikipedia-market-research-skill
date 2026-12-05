@@ -1,103 +1,150 @@
-﻿# Wikipedia Market Research Agent Skill
+﻿<div align="center">
 
-> Самостійна навичка для AI-агентів за специфікацією Agent Skills ([https://agentskills.io/specification](https://agentskills.io/specification)), яка допомагає фаундерам та продуктовим командам B2C-застосунків приймати зважені data-informed рішення: куди інвестувати ресурси, які теми розвивати та якими мовами локалізувати продукт.
+<img src="./assets/banner.svg" alt="Wikipedia Market Research Agent Skill Banner" width="100%" />
 
----
+<br/><br/>
 
-## Проблема та продуктовий контекст
+<p>
+  <a href="#-overview">🇬🇧 English</a> •
+  <a href="#-українською">🇺🇦 Українська</a> •
+  <a href="#-architecture--data-flow">🏗️ Architecture</a> •
+  <a href="#-methodology--confidence-score">📐 Methodology</a> •
+  <a href="#-quick-start">🚀 Quick Start</a>
+</p>
 
-B2C-стартапи щодня стикаються з дилемою пріоритезації ресурсів:
-- Чи варто інвестувати час розробників та методистів у створення курсу з астрономії для українського ринку?
-- У яку локалізацію йти першою для нішевого health-застосунку: Польща чи Чехія?
+<p>
+  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/Spec-Agent_Skills-fbbf24?style=for-the-badge" alt="Agent Skills Spec" />
+  <img src="https://img.shields.io/badge/Runtime-Deterministic_CLI_(%3C2s)-38bdf8?style=for-the-badge" alt="Deterministic CLI" />
+  <img src="https://img.shields.io/badge/Output-JSON_%2B_PNG_%2B_PDF-34d399?style=for-the-badge" alt="Outputs" />
+</p>
 
-Wikimedia Analytics API надає 10+ років відкритих даних про органічний інтерес мільйонів користувачів. Проте «сирі» перегляди Вікіпедії мають обмеження:
-1. Інтерес не дорівнює готовності платити: Вікіпедія вимірює рівень обізнаності (Awareness / Interest), а не платоспроможний попит.
-2. Шум і хайп: Новинні сплески можуть штучно надути графік переглядів на один місяць, створюючи ілюзію стабільного тренду.
-3. Боти: Значна частка трафіку генерується автоматизованими краулерами.
-
-Ця навичка відсікає шум, виявляє аномалії, рахує об'єктивний Confidence Score і формує 1-сторінковий executive-звіт у PDF.
-
----
-
-## Архітектура: Чому саме такий підхід?
-
-+----------------------------------------------------------------+
-|                        User Request                            |
-|  "Ми думаємо додати курс з астрономії до освітнього застосунку.|
-|   Чи зростає інтерес в uk.wikipedia і чи можна йому вірити?"   |
-+-------------------------------+--------------------------------+
-                                |
-                                v
-+----------------------------------------------------------------+
-|               AI Agent (Claude Haiku / OpenRouter)             |
-|  - Читає SKILL.md                                              |
-|  - Резолвить назву статті: "Астрономія" (uk)                   |
-|  - Формує CLI-виклики                                          |
-+-------------------------------+--------------------------------+
-                                |
-                                v
-+----------------------------------------------------------------+
-|              Deterministic CLI (scripts/analyze.py)            |
-|  1. Wikimedia Analytics API (фільтр agent=user)                |
-|  2. Rolling Window + Spike Detection (2.5-сигма аномалії)      |
-|  3. Розрахунок Confidence Score (0-100)                        |
-|  4. Рендеринг графіка (Matplotlib PNG)                         |
-|  5. Верстка 1-сторінкового PDF (ReportLab)                     |
-+-------------------------------+--------------------------------+
-                                |
-                                v
-+----------------------------------------------------------------+
-|                     Compact JSON Payload                       |
-|  { growth_pct: +18.4, has_spikes: false, confidence: 85 }      |
-+-------------------------------+--------------------------------+
-                                |
-                                v
-+----------------------------------------------------------------+
-|                   Actionable Product Advice                    |
-|   "Інтерес стабільно зростає. Можна запускати димовий тест.    |
-|    Деталі у згенерованому PDF: output/report_astronomy.pdf"    |
-+----------------------------------------------------------------+
-
-### Trade-off: Детерміністичний код проти генерації коду моделлю
-- Підхід «Нехай LLM пише код на льоту»: Швидкі моделі (Claude Haiku) часто помиляються у формулах ковзного середнього, перевитрачають токени та ламають верстку звітів.
-- Наш вибір (Production-ready): Агент відповідає лише за інтерпретацію запиту користувача та синтез висновків. Усі розрахунки, математика часових рядів та генерація артефактів інкапсульовані у надійному Python-скрипті. Швидкість виконання — менше 2 секунд, нульовий ризик галюцинацій у цифрах.
+</div>
 
 ---
 
-## Методологія аналізу та критерій довіри (Confidence Score)
+## 🇬🇧 Overview
 
-1. Фільтрація ботів: Використовується суто сегмент agent=user (виключаються spiders/automated).
-2. Детекція новинних сплесків (Spike Detection):
-   Поріг розраховується як: Медіана + 2.5 * Стандартне відхилення.
-   Якщо місячний показник перевищує поріг — він класифікується як разовий хайп, а не сталий органічний інтерес.
-3. Формула Confidence Score (0–100):
-   - Базовий рівень: 85 балів.
-   - Штраф за виявлені сплески (has_spikes): -25 балів.
-   - Штраф за малу вибірку (медіана < 1 000 переглядів/місяць): -20 балів.
-   - Бонус за високу репрезентативність (медіана > 10 000): +10 балів.
+A standalone AI Agent Skill conforming to the [Agent Skills Specification](https://agentskills.io/specification) that helps B2C product teams and founders make data-informed prioritization and localization bets using 10+ years of open Wikimedia Analytics pageview data.
 
----
+### The Product Problem
 
-## Швидкий запуск
+B2C startups repeatedly face resource-allocation trade-offs:
 
-1. Підготовка середовища:
-    pip install -r requirements.txt
+- _Should we invest engineering and content effort into an Astronomy course for the Ukrainian market?_
+- _Which European localization comes first for a niche health app: Poland or Czechia?_
 
-2. Кейс 1: Освітній застосунок в Україні (Астрономія):
-    python scripts/analyze.py --topic "Astronomy" --items "{\"uk\": \"Астрономія\"}" --months 24
+Raw Wikipedia pageviews are useful, but misleading on their own:
 
-3. Кейс 2: Локалізація на ринки Європи (Інтервальне голодування):
-    python scripts/analyze.py --topic "Intermittent Fasting" --items "{\"pl\": \"Głodówka przerywana\", \"cs\": \"Přerušovaný půst\"}" --months 24
+1. **Awareness ≠ Willingness to Pay:** Wikipedia measures organic curiosity and mindshare, not direct purchase intent.
+2. **News Hype & Spikes:** One-off viral events can inflate a monthly curve and disguise a flat baseline as a growth trend.
+3. **Automated Traffic:** Crawlers and scrapers pollute raw counts unless filtered out.
 
-Усі артефакти (графіки та 1-сторінкові PDF) зберігаються в папці output/.
+This skill filters bots, detects statistical anomalies, computes an objective **Confidence Score (0–100)**, and renders a **1-page executive PDF report** alongside a compact JSON payload for the calling agent.
 
 ---
 
-## Як цей флоу масштабувати (Roadmap)
+## 🇺🇦 Українською
 
-1. Крос-валідація попиту (Triangulated Demand):
-   Підключення до Google Trends API та автодоповнень App Store / Google Play Search, щоб бачити не лише інтерес до читання, а й пошук мобільних застосунків.
-2. Нормалізація на розмір мовного розділу:
-   Порівняння відсотка зростання статті з динамікою всього мовного розділу (Aggregate Pageviews), щоб відрізнити зростання самої теми від загального припливу користувачів у розділ Вікіпедії.
-3. Робота з великими даними (Big Data / Category-level):
-   Для масового аналізу сотень тем одночасно — перехід від REST API до щомісячних Parquet-дампів Вікіпедії з обробкою через DuckDB або ClickHouse.
+Самостійна навичка для AI-агентів за специфікацією [Agent Skills](https://agentskills.io/specification), яка допомагає продуктовим командам B2C-застосунків приймати data-informed рішення щодо нових напрямів і локалізації на базі Wikimedia Analytics API.
+
+Замість того щоб змушувати LLM писати аналітичний код на льоту, агент лише інтерпретує запит і резолвить статті через [`SKILL.md`](./SKILL.md), а вся математика часових рядів (фільтр `agent=user`, 2.5σ детекція сплесків, Confidence Score 0–100, Matplotlib PNG + 1-сторінковий ReportLab PDF) виконується детерміністично у [`scripts/analyze.py`](./scripts/analyze.py) менш ніж за 2 секунди — з нульовим ризиком галюцинацій у цифрах.
+
+---
+
+## 🏗️ Architecture & Data Flow
+
+```mermaid
+flowchart TD
+  U["User Request<br/><i>'Is interest in Astronomy growing in uk.wikipedia?'</i>"] --> A["AI Agent (Claude / OpenRouter)<br/>Reads SKILL.md · Resolves wiki titles · Builds CLI call"]
+  A --> CLI["Deterministic CLI (scripts/analyze.py)<br/>1. Wikimedia API (agent=user)<br/>2. Rolling window & 2.5σ spike detection<br/>3. Confidence Score (0–100)<br/>4. Matplotlib PNG + ReportLab 1-page PDF"]
+  CLI --> J["Compact JSON Payload<br/><code>{ growth_pct: +18.4, has_spikes: false, confidence: 85 }</code>"]
+  CLI --> F["Saved Artifacts<br/><code>output/*.png</code> &amp; <code>output/*.pdf</code>"]
+  J --> R["Actionable Product Recommendation<br/>Synthesized by Agent with link to executive PDF"]
+```
+
+### Engineering Trade-off: Deterministic CLI vs On-the-Fly LLM Code
+
+| Approach                                    | Latency     | Token Cost  | Reliability                                                                                 |
+| :------------------------------------------ | :---------- | :---------- | :------------------------------------------------------------------------------------------ |
+| **LLM writes analysis code on the fly**     | High        | High        | Fast models (e.g. Claude Haiku) frequently slip on rolling-window math and break PDF layout |
+| **Deterministic CLI + `SKILL.md` (Chosen)** | **< 2 sec** | **Minimal** | **Zero hallucination risk in numbers; reproducible charts & executive PDF layout**          |
+
+The LLM does only what it excels at — intent parsing, cross-language article resolution, and executive synthesis — while all time-series statistics and artifact rendering live in tested Python.
+
+---
+
+## 📐 Methodology & Confidence Score
+
+1. **Bot Filtering:** Queries strictly the `agent=user` segment of Wikimedia Analytics API (excluding spiders and automated crawlers).
+2. **Spike Detection ($2.5\sigma$):** Flags single-month hype anomalies when monthly views exceed:
+   $$\text{Threshold} = \text{Median} + 2.5 \times \sigma$$
+3. **Confidence Score (`0–100`):**
+
+| Rule                                                | Adjustment | Rationale                                                   |
+| :-------------------------------------------------- | :--------: | :---------------------------------------------------------- |
+| Baseline score                                      |    `85`    | Default confidence for clean user-filtered Wikimedia series |
+| Detected hype spikes (`has_spikes`)                 |   `-25`    | Single-month news spikes distort trend reliability          |
+| Low sample size (`median < 1,000` views/mo)         |   `-20`    | High variance in thin niches                                |
+| High statistical power (`median > 10,000` views/mo) |   `+10`    | Strong organic signal stability                             |
+
+---
+
+## 🚀 Quick Start
+
+```bash
+git clone [https://github.com/volosmith/wikipedia-market-research-skill.git](https://github.com/volosmith/wikipedia-market-research-skill.git)
+cd wikipedia-market-research-skill
+
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### Case 1: Single-Market Validation (Ukraine · Astronomy)
+
+```bash
+python scripts/analyze.py \
+  --topic "Astronomy" \
+  --items '{"uk": "Астрономія"}' \
+  --months 24
+```
+
+### Case 2: Cross-Market Localization Comparison (Poland vs Czechia)
+
+```bash
+python scripts/analyze.py \
+  --topic "Intermittent Fasting" \
+  --items '{"pl": "Głodówka przerywana", "cs": "Přerušovaný půst"}' \
+  --months 24
+```
+
+Generated charts (`.png`) and 1-page executive reports (`.pdf`) are written to [`output/`](./output).
+
+---
+
+## 📁 Project Structure
+
+```text
+wikipedia-market-research-skill/
+├── SKILL.md            # Agent Skills spec instructions & invocation contract
+├── scripts/
+│   └── analyze.py      # Deterministic Wikimedia fetcher, stats engine & PDF builder
+├── output/             # Generated Matplotlib PNG charts & 1-page ReportLab PDFs
+├── assets/
+│   └── banner.svg      # Animated SVG header
+└── requirements.txt    # Python dependencies
+```
+
+---
+
+## 🗺️ Scaling Roadmap
+
+1. **Triangulated Demand:** Cross-validate Wikipedia awareness against Google Trends API and App Store / Google Play search autocomplete to bridge _interest_ and _app intent_.
+2. **Wiki-Edition Normalization:** Benchmark article growth against aggregate language-edition pageviews to isolate topic momentum from platform-wide traffic shifts.
+3. **Batch / Category-Level Analytics:** Move from REST calls to monthly Wikimedia Parquet dumps processed via **DuckDB** or **ClickHouse** for scanning hundreds of verticals at once.
+
+---
+
+<div align="center">
+  <sub>Built by <a href="https://github.com/volosmith">Ivan Volos</a> · Designed for deterministic AI agent workflows.</sub>
+</div>

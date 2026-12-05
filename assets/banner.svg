@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" width="900" height="190" role="img" aria-label="Wikipedia Market Research Agent Skill">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#949ba8" opacity="0.22" />
+    </pattern>
+    <radialGradient id="glow" cx="76%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18" />
+      <stop offset="55%" stop-color="#fbbf24" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="#13151a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <style>
+    .bg { fill: #13151a; }
+    .border { fill: none; stroke: #2a2f3a; stroke-width: 1.5; }
+    .panel { fill: #1b1e26; stroke: #2a2f3a; stroke-width: 1.1; }
+    .eyebrow {
+      font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace;
+      fill: #fbbf24;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+    .title {
+      font: 700 31px Georgia, "Times New Roman", serif;
+      fill: #f2f3f5;
+      letter-spacing: -0.5px;
+    }
+    .subtitle {
+      font: 400 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+      fill: #949ba8;
+    }
+    .mini {
+      font: 600 9px ui-monospace, SFMono-Regular, Menlo, monospace;
+      fill: #949ba8;
+      letter-spacing: 0.8px;
+    }
+    .node-dot {
+      fill: #34d399;
+      animation: blink 2.4s ease-in-out infinite;
+    }
+    .threshold {
+      stroke: #fbbf24;
+      stroke-width: 1;
+      stroke-dasharray: 4 4;
+      opacity: 0.75;
+    }
+    .trend-line {
+      fill: none;
+      stroke: #38bdf8;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 290;
+      stroke-dashoffset: 290;
+      animation: trace 3.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    .trend-area {
+      fill: url(#areaGrad);
+      opacity: 0;
+      animation: area-fade 3.8s ease-in-out infinite;
+    }
+    .spike-ring {
+      fill: none;
+      stroke: #fbbf24;
+      stroke-width: 1.4;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spike-ping 3.8s ease-out infinite;
+    }
+    .end-dot {
+      fill: #34d399;
+      animation: blink 2.2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.35; }
+    }
+    @keyframes trace {
+      0%        { stroke-dashoffset: 290; }
+      55%, 88%  { stroke-dashoffset: 0; }
+      100%      { stroke-dashoffset: 0; opacity: 0.25; }
+    }
+    @keyframes area-fade {
+      0%, 25%   { opacity: 0; }
+      55%, 88%  { opacity: 1; }
+      100%      { opacity: 0; }
+    }
+    @keyframes spike-ping {
+      0%, 35%   { transform: scale(0.4); opacity: 0; }
+      50%       { opacity: 0.9; }
+      80%, 100% { transform: scale(2.1); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .node-dot, .trend-line, .trend-area, .spike-ring, .end-dot {
+        animation: none;
+        stroke-dashoffset: 0;
+        opacity: 0.85;
+      }
+    }
+  </style>
+
+  <rect class="bg" x="1" y="1" width="898" height="188" rx="14" />
+  <rect x="1" y="1" width="898" height="188" rx="14" fill="url(#grid)" />
+  <rect x="1" y="1" width="898" height="188" rx="14" fill="url(#glow)" />
+  <rect class="border" x="1" y="1" width="898" height="188" rx="14" />
+
+  
+  <circle class="node-dot" cx="46" cy="46" r="4" />
+  <text class="eyebrow" x="60" y="50">AGENT SKILL · DETERMINISTIC PYTHON CLI</text>
+  <text class="title" x="42" y="100">Wikipedia Market Research</text>
+  <text class="subtitle" x="42" y="134">Wikimedia API · 2.5σ Spike Detection · Confidence Score · PDF</text>
+
+  
+  <g transform="translate(592, 28)">
+    <rect class="panel" x="0" y="0" width="268" height="134" rx="10" />
+    <text class="mini" x="14" y="20">DEMAND SIGNAL (24M)</text>
+    <text class="mini" x="196" y="20" fill="#34d399">CONF: 85</text>
+
+    
+    <line class="threshold" x1="14" y1="52" x2="254" y2="52" />
+    <text class="mini" x="14" y="46" fill="#fbbf24">2.5σ SPIKE LIMIT</text>
+
+    
+    <path class="trend-area" d="M 16 106 L 52 98 L 88 92 L 122 36 L 154 84 L 194 74 L 246 62 L 246 112 L 16 112 Z" />
+    <polyline class="trend-line" points="16,106 52,98 88,92 122,36 154,84 194,74 246,62" />
+
+    
+    <circle class="spike-ring" cx="122" cy="36" r="6" />
+    <circle cx="122" cy="36" r="3" fill="#fbbf24" />
+
+    
+    <circle class="end-dot" cx="246" cy="62" r="3.5" />
+
+    
+    <line x1="14" y1="114" x2="254" y2="114" stroke="#2a2f3a" stroke-width="1" />
+    <text class="mini" x="14" y="126">agent=user</text>
+    <text class="mini" x="108" y="126">PNG + PDF</text>
+    <text class="mini" x="218" y="126" fill="#38bdf8">&lt; 2s</text>
+  </g>
+</svg>
