@@ -93,7 +93,7 @@ The LLM does only what it excels at — intent parsing, cross-language article r
 ## 🚀 Quick Start
 
 ```bash
-git clone [https://github.com/volosmith/wikipedia-market-research-skill.git](https://github.com/volosmith/wikipedia-market-research-skill.git)
+git clone https://github.com/volosmith/wikipedia-market-research-skill.git
 cd wikipedia-market-research-skill
 
 python -m venv .venv && source .venv/bin/activate
@@ -102,6 +102,8 @@ pip install -r requirements.txt
 
 ### Case 1: Single-Market Validation (Ukraine · Astronomy)
 
+Validates whether organic interest supports launching a localized EdTech course in Ukraine, testing the `2.5σ` detector against recurring academic seasonality.
+
 ```bash
 python scripts/analyze.py \
   --topic "Astronomy" \
@@ -109,14 +111,70 @@ python scripts/analyze.py \
   --months 24
 ```
 
-### Case 2: Cross-Market Localization Comparison (Poland vs Czechia)
+<div align="center">
+  <img src="./assets/chart_astronomy_uk_24m.png" alt="Astronomy Organic Wikipedia Pageviews in Ukraine (24M)" width="92%" />
+  <br/>
+  <sub>Generated Matplotlib chart (<code>agent=user</code>) · <a href="./assets/market_demand_astronomy_uk_24m.pdf">Download 1-page Executive PDF Report</a></sub>
+</div>
+
+| Market | Canonical Article | 24M Total | Median / Mo |  Trend   | Confidence | Signal Status                    |
+| :----: | :---------------- | :-------: | :---------: | :------: | :--------: | :------------------------------- |
+| **UK** | `Астрономія`      |  18,318   |     557     | `-75.9%` |  `60/100`  | `UNSTABLE SPIKE` (3.1× Sep peak) |
+
+> **Product Takeaway (`INVESTIGATE DRIVERS`):** Beneath sharp **September back-to-school spikes** (2025 and 2026), the evergreen monthly baseline has trended down to ~300–450 views/mo. Instead of a year-round mass-market course, this signal favors seasonal back-to-school campaigns or smoke-testing paid demand first.
+
+---
+
+### Case 2: Cross-Market Localization Comparison (Bulgaria vs Czechia)
+
+Compares two smaller European markets for a niche wellness app (_Intermittent Fasting_) — showcasing how the skill prevents wasted localization spend when organic reach is too thin.
 
 ```bash
 python scripts/analyze.py \
   --topic "Intermittent Fasting" \
-  --items '{"pl": "Głodówka przerywana", "cs": "Přerušovaný půst"}' \
+  --items '{"bg": "Периодично гладуване", "cs": "Přerušovaný půst"}' \
   --months 24
 ```
+
+<div align="center">
+  <img src="./assets/chart_intermittent_fasting_bg_cs_24m.png" alt="Intermittent Fasting Organic Wikipedia Pageviews: Bulgaria vs Czechia (24M)" width="92%" />
+  <br/>
+  <sub>Generated Matplotlib chart (<code>agent=user</code>) · <a href="./assets/market_demand_intermittent_fasting_bg_cs_24m.pdf">Download 1-page Executive PDF Report</a></sub>
+</div>
+
+| Market | Canonical Article      | 24M Total | Median / Mo |  Trend   | Confidence | Signal Status             |
+| :----: | :--------------------- | :-------: | :---------: | :------: | :--------: | :------------------------ |
+| **BG** | `Периодично гладуване` |    737    |     21      | `-40.0%` |  `25/100`  | `LOW VOLUME` (6.0× spike) |
+| **CS** | `Přerušovaný půst`     |   6,084   |     196     | `-78.7%` |  `40/100`  | `LOW VOLUME` (4.9× spike) |
+
+> **Product Takeaway (`PAUSE / LOW REACH`):** Despite brief New Year / spring surges in Czechia, both markets fall below the `500 views/mo` reliability threshold and carry low confidence scores (`25–40/100`). Rather than greenlighting localization on noisy spikes, the pipeline recommends pausing and validating demand via a lightweight waitlist test.
+
+### Case 3: Civic Advocacy, Volunteering & Public Speaking (UA · PL · CZ)
+
+Beyond commercial B2C validation, the same pipeline supports **cultural diplomacy, NGO campaigns, and public speakers** measuring historical awareness across neighboring countries — e.g., checking how actively audiences in **Poland** and **Czechia** read about the **Holodomor** compared to **Ukraine**.
+
+```bash
+python scripts/analyze.py \
+  --topic "Holodomor" \
+  --items '{"uk": "Голодомор (1932—1933)", "pl": "Wielki głód na Ukrainie", "cs": "Hladomor na Ukrajině"}' \
+  --months 24
+```
+
+#### 📈 Live Sample Output (24M Window)
+
+<div align="center">
+  <img src="./assets/chart_holodomor_cs_pl_uk_24m.png" alt="Holodomor Organic Wikipedia Pageviews: Ukraine, Poland, Czechia (24M)" width="92%" />
+  <br/>
+  <sub>Generated Matplotlib chart (<code>agent=user</code>) · <a href="./assets/market_demand_holodomor_cs_pl_uk_24m.pdf">Download full 1-page Executive PDF Report</a></sub>
+</div>
+
+| Market | Canonical Article         | 24M Total | Median / Mo |  Trend   | Confidence | Signal Status                    |
+| :----: | :------------------------ | :-------: | :---------: | :------: | :--------: | :------------------------------- |
+| **UK** | `Голодомор (1932—1933)`   |  105,457  |    3,976    | `-17.9%` |  `60/100`  | `UNSTABLE SPIKE` (5.1× Nov peak) |
+| **PL** | `Wielki głód na Ukrainie` |  177,611  |    6,779    | `-46.3%` |  `95/100`  | `DECLINING`                      |
+| **CS** | `Hladomor na Ukrajině`    |  43,319   |    1,690    | `-52.3%` |  `85/100`  | `DECLINING`                      |
+
+> **Key Advocacy Takeaway:** While Ukraine exhibits sharp November commemoration spikes (Holodomor Remembrance Day, flagged automatically by the `2.5σ` detector), organic awareness in **Poland** (`-46.3%`) and especially **Czechia** (`-52.3%`, low `1,690/mo` baseline with virtually no November lift) has steadily declined. For volunteer educators and public speakers, this pinpoints **Czechia** (awareness building) and **Poland** (attention retention) as high-leverage audiences for talks, exhibitions, and localized educational materials.
 
 Generated charts (`.png`) and 1-page executive reports (`.pdf`) are written to [`output/`](./output).
 
@@ -131,7 +189,13 @@ wikipedia-market-research-skill/
 │   └── analyze.py      # Deterministic Wikimedia fetcher, stats engine & PDF builder
 ├── output/             # Generated Matplotlib PNG charts & 1-page ReportLab PDFs
 ├── assets/
-│   └── banner.svg      # Animated SVG header
+│   ├── banner.svg                                       # Animated SVG header
+│   ├── chart_astronomy_uk_24m.png                       # Case 1 chart (UA · Astronomy)
+│   ├── market_demand_astronomy_uk_24m.pdf               # Case 1 executive PDF
+│   ├── chart_intermittent_fasting_bg_cs_24m.png         # Case 2 chart (BG vs CS · Fasting)
+│   ├── market_demand_intermittent_fasting_bg_cs_24m.pdf # Case 2 executive PDF
+│   ├── chart_holodomor_cs_pl_uk_24m.png                 # Case 3 chart (UA · PL · CZ · Holodomor)
+│   └── market_demand_holodomor_cs_pl_uk_24m.pdf         # Case 3 executive PDF
 └── requirements.txt    # Python dependencies
 ```
 
